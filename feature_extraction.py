@@ -23,25 +23,43 @@ def create_CTD_amino_sequence(sequence):
     feature_vector = ctd_information.to_numpy().flatten()
     return feature_vector
 
-def concatenate_ligand_protein(dataFile):
+def add_features_to_csv(dataFile, outputFile):
     """Give a cleaned up dataset"""
 
     df = pd.read_csv(dataFile) 
 
     smiles_list = df['smiles'].tolist()
-    amino_list =  df['sequences'].tolist()
+    amino_list =  df['sequence'].tolist()
 
-    X = []
-    Y = df['pkoff'].to_numpy()
+    smile_features_list = []
+    amino_features_list = []
+    combined_features_list = []
 
     for smile, amino in zip(smiles_list, amino_list):
         smile_features = create_fingerpint_ligand(smile)
         amino_features = create_CTD_amino_sequence(amino)
-        
-        total_feature_vector = np.concatenate([smile_features, amino_features])
-        X.append(total_feature_vector)
 
-    return np.array(X), Y
+        total_feature_vector = np.concatenate([smile_features, amino_features])
+        
+        smile_features_list.append(smile_features)
+        amino_features_list.append(amino_features)
+        combined_features_list.append(total_feature_vector)
+
+    df['smile_features'] = smile_features_list
+    df['amino_features'] = amino_features_list
+    df['combined_features'] = combined_features_list
+
+    df.to_csv(outputFile, index=False)
+
+def read_features_from_csv(dataFile):
+
+    df = pd.read_csv(dataFile)
+
+    X = df['combined_features'].to_numpy()
+    Y = df['pkoff'].to_numpy()
+
+    return X, Y
 
 file = "AI_for_drug_discovery_Group6/koff_data.csv"
-X, Y = concatenate_ligand_protein(file)
+
+add_features_to_csv(file, 'newData.csv')
