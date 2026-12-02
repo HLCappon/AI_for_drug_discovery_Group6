@@ -1,0 +1,17 @@
+*[33m-[m[33m.[m   [33ma130783[m[33m ([m[1;35mrefs/stash[m[33m)[m WIP on feature-extraction: 0daf015 Add Random Forest Regression to feature-extraction branch
+[31m|[m[32m\[m [33m\[m  
+[31m|[m [32m|[m * [33med07aee[m untracked files on feature-extraction: 0daf015 Add Random Forest Regression to feature-extraction branch
+[31m|[m * [33ma368f7f[m index on feature-extraction: 0daf015 Add Random Forest Regression to feature-extraction branch
+[31m|[m[31m/[m  
+* [33m0daf015[m[33m ([m[1;32mfeature-extraction[m[33m)[m Add Random Forest Regression to feature-extraction branch
+* [33mb1e134d[m[33m ([m[1;31morigin/feature-extraction[m[33m)[m Feature extraction toegevoegd
+* [33mf131596[m Test push
+[33m|[m * [33m2844d11[m[33m ([m[1;31morigin/revert-2-Random_Forest_Regression[m[33m)[m Revert "Add initial Random forest"
+[33m|[m * [33m7ee2305[m[33m ([m[1;31morigin/main[m[33m)[m Merge pull request #2 from HLCappon/Random_Forest_Regression
+[33m|[m[33m/[m[36m|[m 
+[33m|[m * [33m082828a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mRandom_Forest_Regression[m[33m, [m[1;31morigin/Random_Forest_Regression[m[33m)[m Add initial Random forest
+[33m|[m[33m/[m  
+[33m|[m * [33m125dcf0[m[33m ([m[1;31morigin/data-curation[m[33m)[m Initialize data curation notebook
+[33m|[m[33m/[m  
+* [33m8084b85[m[33m ([m[1;32mmain[m[33m)[m bestandjes toevoegen
+* [33m19c4add[m readme file
