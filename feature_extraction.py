@@ -110,14 +110,14 @@ def add_features_to_file(dataFile, outputFile):
 #file = "koff_data.csv"
 #add_features_to_file(file, 'newData.pkl')
 
-#Laat het bestand in
-#df = pd.read_pickle("newData.pkl")
+# Laad alleen de benodigde kolommen uit het Parquet-bestand
+#df = pd.read_parquet("newData.parquet", columns=["chemberta_ctd", "pkoff"])
 
 # Kies welke feature-combinatie je wilt gebruiken voor je model
-#X = np.vstack(df['chemberta_ctd'].values)
-#Y = df['pkoff'].values
+#X = np.vstack(df["chemberta_ctd"].values)
+#Y = df["pkoff"].values
 
-# 1. Inladen
+# 1. Inladen .pkl to .parquet (not important)
 #df = pd.read_pickle("newData.pkl")
 
 # 2. Opslaan als Parquet (vereist 'pyarrow' of 'fastparquet')
