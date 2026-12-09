@@ -93,7 +93,7 @@ def add_features_to_file(dataFile, outputFile):
         chemberta_ctd_list.append(list(chemberta_ctd))
         chemberta_esm2_list.append(list(chemberta_esm2))
 
-    # Zet alle lijsten als nieuwe kolommen in de tabel
+    # Put all the lists in a new column in the dataframe
     df['morgan'] = morgan_list
     df['ctd'] = ctd_list
     df['chemberta'] = chemberta_list
@@ -104,25 +104,8 @@ def add_features_to_file(dataFile, outputFile):
     df['chemberta_ctd'] = chemberta_ctd_list
     df['chemberta_esm2'] = chemberta_esm2_list
 
-    df.to_pickle(outputFile)
+    df.to_parquet(outputFile)
 
-#Voorbeeld
-#file = "koff_data.csv"
-#add_features_to_file(file, 'newData.pkl')
-
-# Laad alleen de benodigde kolommen uit het Parquet-bestand
-#df = pd.read_parquet("newData.parquet", columns=["chemberta_ctd", "pkoff"])
-
-# Kies welke feature-combinatie je wilt gebruiken voor je model
-#X = np.vstack(df["chemberta_ctd"].values)
-#Y = df["pkoff"].values
-
-# 1. Inladen .pkl to .parquet (not important)
-#df = pd.read_pickle("newData.pkl")
-
-# 2. Opslaan als Parquet (vereist 'pyarrow' of 'fastparquet')
-#df.to_parquet("newData.parquet", engine="pyarrow", compression="zstd", index=False)
-
-# 3. Controleer of alles identiek terugkomt
-#df_check = pd.read_parquet("newData.parquet")
-#print("Gelijk aantal rijen en kolommen:", df.shape == df_check.shape)
+#Example
+file = "koff_data_clean.csv"
+add_features_to_file(file, 'featuresData.parquet')
