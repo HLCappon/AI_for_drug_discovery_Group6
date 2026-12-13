@@ -21,21 +21,71 @@ esm_model = AutoModel.from_pretrained("facebook/esm2_t6_8M_UR50D").to(device)
 fpgen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024, includeChirality=True)
 
 def create_fingerpint_ligand(smiles):
-    """Return the fingerprint for a given SMILES string"""
+    """Generate a count-based Morgan fingerprint for a given SMILES string.
+
+    Converts a SMILES representation into an RDKit molecule object and computes
+    its count-based Morgan fingerprint as a NumPy array using a pre-configured
+    fingerprint generator (`fpgen`).
+
+    Parameters
+    ----------
+    smiles : str
+        The SMILES representation of the ligand/molecule.
+
+    Returns
+    -------
+    np.ndarray
+        A 1D NumPy array containing the substructure counts of the Morgan
+        fingerprint.
+    """
 
     molecule = Chem.MolFromSmiles(smiles)
 
-    #Count based Morgan Fingerprint
     fingerPrint = fpgen.GetCountFingerprintAsNumPy(molecule)
     return fingerPrint
 
 def create_CTD_amino_sequence(sequence):
+    """Compute Composition, Transition, and Distribution (CTD) descriptors for a protein sequence.
+
+    Calculates the CTD physicochemical property descriptors for a given amino
+    acid sequence and flattens the resulting structure into a 1D NumPy feature
+    vector.
+
+    Parameters
+    ----------
+    sequence : str
+        The amino acid sequence in single-letter code format (e.g., 'ACDEFGHIK').
+
+    Returns
+    -------
+    np.ndarray
+        A 1D NumPy array containing the flattened CTD feature vector.
+    """
+
     ctd_information = pp.ctd(sequence)
     feature_vector = ctd_information.to_numpy().flatten()
     return feature_vector
 
 def create_chemberta_features(smiles):
-    """Zet één SMILES-string om naar een 1D NumPy-array (384 waarden)."""
+    """Extract a ChemBERTa embedding vector for a given SMILES string.
+
+    Tokenizes the input SMILES string, runs a forward pass through a
+    pre-trained ChemBERTa model without gradient tracking, and applies mean
+    pooling across the sequence length to produce a fixed-size feature vector.
+
+    Parameters
+    ----------
+    smiles : str
+        The SMILES representation of the molecule. Sequences longer than 512
+        tokens will be truncated.
+
+    Returns
+    -------
+    np.ndarray
+        A 1D NumPy array of shape `(384,)` containing the mean-pooled
+        ChemBERTa embeddings.
+    """
+
     inputs = chem_tokenizer(smiles, truncation=True, max_length=512, return_tensors="pt")
     inputs = {k: v.to(device) for k, v in inputs.items()}
     
@@ -45,13 +95,61 @@ def create_chemberta_features(smiles):
     return outputs.last_hidden_state.mean(dim=1).squeeze().cpu().numpy()
 
 def create_esm2_features(sequence):
+    """Extract an ESM-2 protein embedding vector for a given amino acid sequence.
+
+    Tokenizes the input protein sequence, performs a forward pass through a
+    pre-trained ESM-2 model without gradient tracking, and applies mean pooling
+    across the sequence length to produce a fixed-size feature vector.
+
+    Parameters
+    ----------
+    sequence : str
+        The amino acid sequence in single-letter code format (e.g., 'ACDEFGHIK').
+        Sequences exceeding the model's maximum context length will be truncated.
+
+    Returns
+    -------
+    np.ndarray
+        A 1D NumPy array of shape `(embedding_dim,)` containing the mean-pooled
+        ESM-2 embeddings (e.g., 320 for `esm2_t6_8M`).
+    """
+
     inputs = esm_tokenizer(sequence, truncation=True, return_tensors="pt").to(device)
     with torch.no_grad():
         outputs = esm_model(**inputs)
     return outputs.last_hidden_state.mean(dim=1).squeeze().cpu().numpy()
 
 def add_features_to_file(dataFile, outputFile):
-    """Give a cleaned up dataset"""
+    """Compute molecular and protein features and save the enriched dataset to Parquet.
+
+    Reads a CSV dataset containing SMILES strings and amino acid sequences,
+    generates individual feature vectors (Morgan fingerprints, CTD descriptors,
+    ChemBERTa embeddings, and ESM-2 embeddings) as well as their pairwise
+    concatenations, appends them as new columns, and exports the resulting
+    DataFrame to a Parquet file.
+
+    Parameters
+    ----------
+    dataFile : str or pathlib.Path
+        Path to the input CSV file. Must contain `'smiles'` and `'sequence'`
+        columns.
+    outputFile : str or pathlib.Path
+        Destination path where the resulting Parquet file will be saved.
+
+    Returns
+    -------
+    None
+
+    Notes
+    -----
+    The following feature columns are added to the output DataFrame:
+    - `morgan`: Count-based Morgan fingerprint for the ligand.
+    - `ctd`: Composition, Transition, and Distribution descriptors for the protein.
+    - `chemberta`: Pre-trained ChemBERTa embedding vector for the ligand.
+    - `esm2`: Pre-trained ESM-2 embedding vector for the protein.
+    - `morgan_ctd`, `morgan_esm2`, `chemberta_ctd`, `chemberta_esm2`: Pairwise
+      concatenations of the ligand and protein feature vectors.
+    """
 
     df = pd.read_csv(dataFile) 
 
@@ -106,6 +204,5 @@ def add_features_to_file(dataFile, outputFile):
 
     df.to_parquet(outputFile)
 
-#Example
-file = "koff_data_clean.csv"
+file = "../data/processed/koff_data_clean.csv"
 add_features_to_file(file, 'featuresData.parquet')

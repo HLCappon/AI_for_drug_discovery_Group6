@@ -1,24 +1,24 @@
 # CBL 8BE090 - AI for Drug Discovery
 
-Predicting how quickly small molecules dissociate from their protein targets (the dissociation rate constant, $k_{off}$).
+Predicting how quickly ligands dissociate from their protein targets (the dissociation rate constant, $k_{off}$).
 
 ## The project
 
-Drug discovery has traditionally focused on binding *affinity* ($K_d$, IC50). However, *how long* a drug stays bound to its target – its residence time, $\tau = 1/k_{off}$ – often predicts its effect in the body better than affinity does. Measuring binding kinetics is slow and expensive, so being able to predict $k_{off}$ from the structure of the ligand and the protein would be very valuable.
+Drug discovery involves identifying compounds that interact with biological targets, such as proteins. For
+a very long time, drug-target interactions have largely been evaluated based on the binding affinity, which
+describes how strongly a drug binds to its target. This approach has often emphasized the structural
+complementarity between the drug and its binding site. However, binding affinity does not fully describe
+the dynamic nature of drug-target interactions. Previous research has put another view forth, which is the
+importance of drug-target residence time. The residence time describes how long a drug stays bound to its
+target.
 
-In this project you will build a machine learning model that predicts $k_{off}$ for ligand–protein pairs. We provide the dataset. You decide how to:
+An important parameter for determining the residence time is the dissociation rate constant kof f . This
+describes how quickly a drug dissociates from its target. The average residence time can be calculated as
+the inverse of the dissociation rate constant: $\tau = 1/k_{off}$ . Therefore, understanding and predicting kof f may
+provide valuable insights into the residence time
 
-- explore, check and curate the data;
-- represent the molecules and the proteins;
-- split the data into training, validation and test sets;
-- choose which model(s) to try;
-- evaluate and compare your models.
-
-**Minimum:** a predictive model that you evaluate critically and present in your final presentation and report. **Beyond that:** you are free to go further, and explore adding other capabilities to your model.
-
-## Data: `koff_data.csv`
-
-The dataset contains 5,605 rows. Each row is a reported $k_{off}$ value for one ligand (SMILES) and one protein (amino-acid sequence). The data covers 300 unique protein sequences in 7 target classes.
+## Data
+The original dataset contains 5,605 rows. Each row is a reported $k_{off}$ value for one ligand (SMILES) and one protein (amino-acid sequence). The data covers 300 unique protein sequences in 7 target classes. The dataset can be found [here](./data/raw/koff_data_raw.csv).
 
 ### Data dictionary
 
@@ -37,90 +37,33 @@ The dataset contains 5,605 rows. Each row is a reported $k_{off}$ value for one 
 | `temperature` | float | °C | Temperature of the measurement. Empty if not reported. |
 
 ### Processing and curation
-
-The data was taken from KinetX (see [Source and licence](#source-and-licence)). It was only lightly processed:
-- SMILES that RDKit could not parse were removed;
-- a few sequences were repaired;
-- the spelling variants of assay methods were mapped onto the labels above;
-- `koff` was calculated from `pkoff`.
-
-Beyond that, **the data has not been curated**. Exploring it, deciding what to clean and justifying those choices is part of the project.
+The data has been processed to make the smiles canonical. Double pairs have been removed as well as outliers. Full documentation of the data processing and curation can be found [here](./notebooks/data_curation.ipynb). The curated and processed dataset: [koff_data_clean.csv](./data/processed/koff_data_clean.csv)
 
 ### Source and licence
 
-The data comes from the **KinetX** dataset, which is published under the **MIT licence**. If you use it, please cite:
-
+The data comes from the **KinetX** dataset, which is published under the **MIT licence**.
 > Li, J., Yang, Y., Gu, S., Wang, S., Liu, B., Liu, H., & Yao, X. (2026). BiCoA-Net: An Interpretable Bidirectional Co-Attention Framework for Predicting Protein-Ligand Binding Kinetics. *Acta Physico-Chimica Sinica*, 100284. https://doi.org/10.1016/j.actphy.2026.100284
-
-KinetX itself was compiled from earlier databases and papers. If you discuss specific data or results from those, cite the original sources too.
 
 ## Getting started
 
-### How to use this repository
-
-Each group copies this repository into its **own group repository**, by cloning it and pushing to a new repo. Do not push your work to this course repository. For an introduction to Git and GitHub, see the GitHub lecture on 17/11.
-
-### Expectations for your code
-
-Your code is part of the group grade, so make sure someone else can reproduce your results:
-- Commit an environment file (`pyproject.toml` + `uv.lock`, or `environment.yml`), so every group member uses the same packages.
-- Fix the random seeds of splits and models.
-- Add a README to your group repository that explains how to reproduce your main results.
-- Keep a running log of how you use generative AI tools (tool, purpose, which code or text it affected, how you checked the output). You will need it for the AI usage statement in your report.
-
 ### Set up an environment
 
-We recommend Python 3.11. Use **one** of the two options below. Packages listed are examples, feel free to explore others.
+We recommend Python 3.11. Use the [installation file](environment.yml) to set up the environemnt.
 
-**Option A: conda**
-
-```bash
-conda create -n koff python=3.11
-conda activate koff
-conda install -c conda-forge rdkit pandas numpy matplotlib seaborn scikit-learn jupyter
-pip install torch          # see https://pytorch.org for the right command for your system
-```
-
-**Option B: uv**
-
-```bash
-# run inside your group repository
-uv init --python 3.11
-uv add rdkit pandas numpy matplotlib seaborn scikit-learn jupyter torch
-
-# scripts and notebooks can be run as follows:
-uv run python {file_name}.py
-uv run jupyter lab
-```
-
-### Useful packages
+### Used packages
 
 | Package | What for |
 |---------|----------|
 | [pandas](https://pandas.pydata.org/), [numpy](https://numpy.org/) | Loading, exploring and manipulating the data |
-| [matplotlib](https://matplotlib.org/), [seaborn](https://seaborn.pydata.org/) | Plotting |
+| [pyarrow](https://arrow.apache.org/docs/python/index.html) | Loading and making parquet files |
+| [matplotlib](https://matplotlib.org/) | Plotting |
 | [RDKit](https://www.rdkit.org/) | Cheminformatics: parsing SMILES, canonicalisation, fingerprints, descriptors, scaffolds |
-| [scikit-learn](https://scikit-learn.org/) | Classical ML (random forests, kNN, linear models), splitting, metrics |
-| [XGBoost](https://xgboost.readthedocs.io/) | Gradient-boosted trees |
-| [PyTorch](https://pytorch.org/) | Deep learning (MLPs, CNNs, RNNs, transformers) |
-| [PyTorch Geometric](https://pytorch-geometric.readthedocs.io/) | Graph neural networks on molecular graphs |
-| [fair-esm](https://github.com/facebookresearch/esm) / [transformers](https://huggingface.co/docs/transformers) | Pretrained protein language models (for example ESM-2) for protein embeddings |
+| [scikit-learn](https://scikit-learn.org/) | Random forests, splitting, metrics |
+| [PyTorch](https://pytorch.org/) | Deep learning |
+| [protpy](https://pypi.org/project/protpy/) | CTD of SMILES |
+| [transformers](https://huggingface.co/docs/transformers) | Pretrained models (ChemBERTa + ESM2) |
 
-## Learning resources
+## Feature extraction
+The [feature extraction script](./feature%20extraction/feature_extraction.py) computes molecular and protein features and save the enriched dataset to Parquet. Reads a CSV dataset containing SMILES strings and amino acid sequences, generates individual feature vectors (Morgan fingerprints, CTD descriptors, ChemBERTa embeddings, and ESM-2 embeddings) as well as their pairwise concatenations, appends them as new columns, and exports the resulting DataFrame to a [Parquet file](./feature%20extraction/featuresData.parquet).
 
-**Books and tutorials**
-
-- [Deep Learning for Molecules and Materials](https://dmol.pub/) (A. D. White): an online book on ML for chemistry, with code.
-- [Foundations of Machine Learning](https://cs.nyu.edu/~mohri/mlbook/) (Mohri, Rostamizadeh & Talwalkar): for theory background.
-- [TeachOpenCADD talktorials](https://projects.volkamerlab.org/teachopencadd/talktorials.html): hands-on notebooks on cheminformatics and structure-based drug design.
-- [RDKit: Getting Started in Python](https://www.rdkit.org/docs/GettingStartedInPython.html)
-- [scikit-learn user guide](https://scikit-learn.org/stable/user_guide.html) and [PyTorch tutorials](https://pytorch.org/tutorials/)
-- [Practical Cheminformatics](https://practicalcheminformatics.blogspot.com/) (blog by Pat Walters), on applying ML to molecules in practice, including dataset splitting and evaluation.
-
-**Papers to start from**
-- Copeland, R. A. (2010). The dynamics of drug-target interactions: drug-target residence time and its impact on efficacy and safety. *Expert Opinion on Drug Discovery*, 5(4), 305–310.
-- Sohraby, F., & Nunes-Alves, A. (2023). Advances in computational methods for ligand binding kinetics. *Trends in Biochemical Sciences*, 48(5), 437-449.
-- Wu, Z. et al. (2018). MoleculeNet: a benchmark for molecular machine learning. *Chemical Science*, 9, 513–530.
-- Öztürk, H., Özgür, A., & Ozkirimli, E. (2018). DeepDTA: deep drug–target binding affinity prediction. *Bioinformatics*, 34, i821–i829.
-- Lin, Z. et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model (ESM-2). *Science*, 379, 1123–1130.
-- Li, J. et al. (2026). BiCoA-Net (see [Source and licence](#source-and-licence)): the paper behind the KinetX dataset.
+## $k_{off}$ prediction
