@@ -44,26 +44,25 @@ The data has been processed to make the smiles canonical. Double pairs have been
 The data comes from the **KinetX** dataset, which is published under the **MIT licence**.
 > Li, J., Yang, Y., Gu, S., Wang, S., Liu, B., Liu, H., & Yao, X. (2026). BiCoA-Net: An Interpretable Bidirectional Co-Attention Framework for Predicting Protein-Ligand Binding Kinetics. *Acta Physico-Chimica Sinica*, 100284. https://doi.org/10.1016/j.actphy.2026.100284
 
+### Environment
+
+Use the [installation file](environment.yml) to set up the environemnt.
+
+### Requirements
+We recommend Python 3.11 and requires these packages.
+
++ [pandas](https://pandas.pydata.org/)
++ [numpy](https://numpy.org/)
++ [pyarrow](https://arrow.apache.org/docs/python/index.html)
++ [RDKit](https://www.rdkit.org/)
++ [scikit-learn](https://scikit-learn.org/)
++ [PyTorch](https://pytorch.org/)
++ [protpy](https://pypi.org/project/protpy/)
++ [transformers](https://huggingface.co/docs/transformers)
+
 ## Getting started
 
-### Set up an environment
-
-We recommend Python 3.11. Use the [installation file](environment.yml) to set up the environemnt.
-
-### Used packages
-
-| Package | What for |
-|---------|----------|
-| [pandas](https://pandas.pydata.org/), [numpy](https://numpy.org/) | Loading, exploring and manipulating the data |
-| [pyarrow](https://arrow.apache.org/docs/python/index.html) | Loading and making parquet files |
-| [matplotlib](https://matplotlib.org/) | Plotting |
-| [RDKit](https://www.rdkit.org/) | Cheminformatics: parsing SMILES, canonicalisation, fingerprints, descriptors, scaffolds |
-| [scikit-learn](https://scikit-learn.org/) | Random forests, splitting, metrics |
-| [PyTorch](https://pytorch.org/) | Deep learning |
-| [protpy](https://pypi.org/project/protpy/) | CTD of SMILES |
-| [transformers](https://huggingface.co/docs/transformers) | Pretrained models (ChemBERTa + ESM2) |
-
-## Feature extraction
+### Feature extraction
 The [feature extraction script](./feature%20extraction/feature_extraction.py) computes molecular and protein features and save the enriched dataset to Parquet. Reads a CSV dataset containing SMILES strings and amino acid sequences, generates individual feature vectors (Morgan fingerprints, CTD descriptors, ChemBERTa embeddings, and ESM-2 embeddings) as well as their pairwise concatenations, appends them as new columns, and exports the resulting DataFrame to a [Parquet file](./feature%20extraction/featuresData.parquet).
 
 ## $k_{off}$ prediction
