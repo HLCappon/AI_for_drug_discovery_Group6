@@ -204,5 +204,6 @@ def add_features_to_file(dataFile, outputFile):
 
     df.to_parquet(outputFile)
 
-file = "../data/processed/koff_data_clean.csv"
-add_features_to_file(file, 'featuresData.parquet')
+if __name__ == "__main__":
+    file = "./data/processed/koff_data_clean.csv"
+    add_features_to_file(file, 'featuresData.parquet')
