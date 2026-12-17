@@ -9,10 +9,10 @@ import protpy as pp
 import torch
 from transformers import AutoTokenizer, AutoModel
 
-df = pd.read_parquet("featuresData.parquet", columns=["morgan_ctd", "pkoff"])
+df = pd.read_parquet("featuresData.parquet", columns=["chemberta_esm2", "pkoff"])
 
 #Kies welke feature-combinatie je wilt gebruiken voor je model
-X = np.vstack(df["morgan_ctd"].values)
+X = np.vstack(df["chemberta_esm2"].values)
 Y = df["pkoff"].values
 
 #2. Opslaan als Parquet (vereist 'pyarrow' of 'fastparquet')
