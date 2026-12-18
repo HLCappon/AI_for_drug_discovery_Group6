@@ -46,10 +46,10 @@ The data comes from the **KinetX** dataset, which is published under the **MIT l
 
 ### Environment
 
-Use the [installation file](environment.yml) to set up the environemnt.
+Use the [installation file (.yml)](environment.yml) to install the correct dependencies.
 
 ### Requirements
-We recommend Python 3.11 and requires these packages.
+We recommend Python 3.11 and requires these main packages.
 
 + [pandas](https://pandas.pydata.org/)
 + [numpy](https://numpy.org/)
@@ -66,3 +66,25 @@ We recommend Python 3.11 and requires these packages.
 The [feature extraction script](./feature%20extraction/feature_extraction.py) computes molecular and protein features and save the enriched dataset to Parquet. Reads a CSV dataset containing SMILES strings and amino acid sequences, generates individual feature vectors (Morgan fingerprints, CTD descriptors, ChemBERTa embeddings, and ESM-2 embeddings) as well as their pairwise concatenations, appends them as new columns, and exports the resulting DataFrame to a [Parquet file](./feature%20extraction/featuresData.parquet).
 
 ## $k_{off}$ prediction
+### 1. Molecular Clustering & Data Splitting
+To prevent data leakage between structurally similar ligands, data splitting is performed based on molecular clusters:
+* **Fingerprints & Similarity:** SMILES strings are converted into binary Morgan fingerprints using `RDKit`. Pairwise distances are calculated as `1 - Tanimoto similarity`.
+* **Clustering:** Ligands are grouped using `RDKit`'s Butina clustering algorithm. The grouping threshold is controlled by the `cluster_constant` parameter (range `0.0` to `1.0`, where `0.0` requires identical molecules and `1.0` groups all molecules together).
+* **Train/Test Split:** The dataset is split into **80% training** and **20% test** sets, keeping intact clusters together.
+* **Cross-Validation:** Within the training set, a 5-fold `GroupKFold` (`scikit-learn`) is applied for validation.
+
+### 2. Model Training & Hyperparameter Tuning
+A Random Forest regressor (`scikit-learn`) is trained using the following configuration:
+
+* **Base Parameters:**
+  * `random_state`: 1
+  * `min_samples_leaf`: 2
+  * `min_samples_split`: 2
+  * `n_jobs`: 8
+* **Grid Search:** Hyperparameters are tuned using `GridSearchCV` optimizing for **RMSE**:
+  * `n_estimators`: `[100, 200, 400]`
+  * `max_features`: `[0.2, 0.4, 0.6]`
+
+### 3. Evaluation
+Model performance is evaluated on the test set using **RMSE** and **$R^2$** (`scikit-learn`), reporting the mean and standard deviation across repetitions.
+

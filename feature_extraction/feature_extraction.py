@@ -206,4 +206,4 @@ def add_features_to_file(dataFile, outputFile):
 
 if __name__ == "__main__":
     file = "./data/processed/koff_data_clean.csv"
-    add_features_to_file(file, 'featuresData.parquet')
+    add_features_to_file(file, './feature_extraction/featuresData.parquet')
