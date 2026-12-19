@@ -9,7 +9,12 @@ from clustering import get_cluster_labels
 def Random_forest_predictor(iterations, clusters, max_depth, min_samples_leaf, max_features,):
     """Splits data, fits the model, predicts the outcome and returns the relevant values
 
-    
+    The function first creates train and test indices based on the clusters it gets. It then uses
+    those indices to fit the model with the corresponding feature-pkoff combination in X and Y. The
+    hyperparameters that can be used as input for the model should be find by performing a gridsearch.
+    After fitting, the model predicts the pkoff of test features. Then, the RMSE, the r2 score are
+    computed and added together. The function returns a list of the average RMSE, its standard deviation,
+    the average r2 score and its standard deviation."""
     
     rmse_list, r2_list, values = [], [], []
     for j in range(iterations):   
